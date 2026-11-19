@@ -69,7 +69,6 @@ projectUpdates: Relation<ProjectUpdates[]>;
 @JoinColumn({name:'farmer_id',referencedColumnName:'id'}  )
 farmerProfile: Relation<FarmerProfile>;
 
-
   
 
 

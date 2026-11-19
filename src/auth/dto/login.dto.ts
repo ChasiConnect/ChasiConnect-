@@ -7,6 +7,6 @@ export class LoginDto {
   email: string;
 
   @MinLength(6)
-  @ApiProperty({ example: '12345678' })
+  @ApiProperty({ example: 'Nahid123' })
   password: string;
 }
