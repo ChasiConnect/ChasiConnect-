@@ -21,11 +21,16 @@ import { InvestorProfilesModule } from './investor-profiles/investor-profiles.mo
 import { InvestmentsModule } from './investments/investments.module.js';
 import { InvestmentTransactionsModule } from './investment-transactions/investment-transactions.module.js';
 import { InvestmentReturnsModule } from './investment-returns/investment-returns.module.js';
+import { MiddlewareConsumer, NestModule, RequestMethod } from '@nestjs/common';
+import { RequestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
+
+
+
 
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     AuthModule,
-    TypeOrmModule.forRootAsync({
+  TypeOrmModule.forRootAsync({
     imports: [ConfigModule],
     inject: [ConfigService],
     useFactory: (config: ConfigService) => ({
@@ -59,4 +64,12 @@ import { InvestmentReturnsModule } from './investment-returns/investment-returns
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule { }
+
+
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(RequestLoggerMiddleware)
+      .forRoutes({ path: '*path', method: RequestMethod.ALL });
+  }
+}

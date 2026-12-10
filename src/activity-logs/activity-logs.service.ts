@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { AdminActivityLog } from './entities/admin-activity-log.entity.js';
-
+import { PaginationQueryDto, paginate, skipTake } from '../common/dto/pagination-query.dto.js';
 
 export type LogInput = {
   adminId: number;
@@ -13,7 +13,6 @@ export type LogInput = {
 
 @Injectable()
 export class ActivityLogsService {
-  
   constructor(
     @InjectRepository(AdminActivityLog)
     private readonly logRepository: Repository<AdminActivityLog>,
@@ -32,5 +31,22 @@ export class ActivityLogsService {
     });
 
     return repo.save(entry);
+  }
+
+  async findAll(query: PaginationQueryDto) {
+    const result = await this.logRepository.findAndCount({
+      relations: { admin: true },
+      select: {
+        id: true,
+        action: true,
+        entity_type: true,
+        entity_id: true,
+        created_at: true,
+        admin: { id: true, full_name: true },
+      },
+      order: { id: 'DESC' },
+      ...skipTake(query),
+    });
+    return paginate(result, query.page, query.limit);
   }
 }
