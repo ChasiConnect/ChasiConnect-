@@ -23,6 +23,7 @@ import { InvestmentTransactionsModule } from './investment-transactions/investme
 import { InvestmentReturnsModule } from './investment-returns/investment-returns.module.js';
 import { MiddlewareConsumer, NestModule, RequestMethod } from '@nestjs/common';
 import { RequestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
+import { AuditModule } from './audit/audit.module.js';
 
 
 
@@ -60,6 +61,7 @@ import { RequestLoggerMiddleware } from './common/middleware/request-logger.midd
     InvestmentsModule,
     InvestmentTransactionsModule,
     InvestmentReturnsModule,
+    AuditModule,
   ],
   controllers: [AppController],
   providers: [AppService],
