@@ -42,7 +42,7 @@ import { AuditModule } from './audit/audit.module.js';
       password: config.get<string>('DB_PASSWORD'),
       database: config.get<string>('DB_DATABASE'),
       autoLoadEntities: true,
-      synchronize: true,
+      synchronize: false,
     }),
   }),
     RolesModule,
