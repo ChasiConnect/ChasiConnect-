@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   Param,
   ParseIntPipe,
   Patch,
@@ -24,11 +25,11 @@ type AuthenticatedRequest = Request & { user: { userId: number } };
 @ApiTags('Farmer Harvests')
 @ApiBearerAuth('access-token')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@FarmerOnly()
 export class HarvestsController {
   constructor(private readonly harvestsService: HarvestsService) {}
 
   @Post()
+  @FarmerOnly()
   create(
     @Body() dto: CreateHarvestDto,
     @Req() req: AuthenticatedRequest,
@@ -37,6 +38,7 @@ export class HarvestsController {
   }
 
   @Patch(':id')
+  @FarmerOnly()
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateHarvestDto,
@@ -47,6 +49,7 @@ export class HarvestsController {
   
 
   @Delete(':id')
+  @FarmerOnly()
   remove(
     @Param('id', ParseIntPipe) id: number,
     @Req() req: AuthenticatedRequest,

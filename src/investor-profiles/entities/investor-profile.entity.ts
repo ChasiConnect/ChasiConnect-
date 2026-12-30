@@ -26,7 +26,7 @@ export class InvestorProfile {
   })
   userId: number;
 
-  @OneToOne(() => User, {
+  @OneToOne(() => User, (user) => user.investorProfile, {
     onDelete: 'RESTRICT',
     nullable: false,
   })

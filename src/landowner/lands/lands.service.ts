@@ -20,6 +20,7 @@ import { UpdateAvailabilityDto } from './dto/update-availability.dto.js';
 import { QueryLandDto } from './dto/query-land.dto.js';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
 import { LandownerProfilesService } from '../landowner-profiles/landowner-profiles.service.js';
+import { FarmingProjects } from '../../farmer/farming_projects/entities/farming_projects.entity.js';
 
 @Injectable()
 export class LandsService {
@@ -99,6 +100,15 @@ export class LandsService {
         return land;
     }
 
+    async findProjects(id: number, userId: number) {
+        await this.findOwnedLand(id, userId);
+        return this.landRepository.manager.getRepository(FarmingProjects).find({
+            where: { land: { id } },
+            relations: { farmerProfile: { user: true } },
+            order: { created_at: 'DESC' },
+        });
+    }
+
     async update(id: number, dto: UpdateLandDto, userId: number) {
         const land = await this.findOwnedLand(id, userId);
         Object.assign(land, dto);
@@ -124,8 +134,15 @@ export class LandsService {
        async remove(id: number, userId: number) {
         const land = await this.findOwnedLand(id, userId);
 
+        const related = await this.dataSource.query(
+            'SELECT (SELECT count(*) FROM farming_projects WHERE land_id = $1) + (SELECT count(*) FROM hiring_requests WHERE land_id = $1) + (SELECT count(*) FROM land_images WHERE land_id = $1) AS count',
+            [land.id],
+        );
+        if (Number(related[0].count) > 0) {
+            throw new BadRequestException('Land has related project, hiring request, or image records and cannot be deleted');
+        }
+
         await this.dataSource.transaction(async (manager) => {
-            await manager.delete(LandImage, { land_id: land.id });
             await manager.delete(Land, { id: land.id });
         });
 

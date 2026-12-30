@@ -18,5 +18,10 @@ export function validateEnv(config: Record<string, unknown>) {
     throw new Error('DB_PORT must be a number');
   }
 
-  return { ...config, DB_PORT: port };
+  return {
+    ...config,
+    DB_PORT: port,
+    IMAGE_UPLOAD_DIR: config.IMAGE_UPLOAD_DIR || './images',
+    IMAGE_PUBLIC_BASE_URL: config.IMAGE_PUBLIC_BASE_URL || 'http://localhost:3000/uploads',
+  };
 }

@@ -8,7 +8,7 @@ export class AdminActivityLog {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => User, { nullable: false, onDelete: 'RESTRICT' })
+  @ManyToOne(() => User, (user) => user.activityLogs, { nullable: false, onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'admin_id' })
   admin: Relation<User>;
 

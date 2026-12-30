@@ -3,9 +3,16 @@ import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module.js';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter.js';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { static as serveStatic } from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  const imagesDirectory = resolve(process.cwd(), process.env.IMAGE_UPLOAD_DIR || './images');
+  mkdirSync(imagesDirectory, { recursive: true });
+  app.use('/uploads', serveStatic(imagesDirectory, { fallthrough: false, maxAge: '1d' }));
 
   app.setGlobalPrefix('api');
   app.enableCors();

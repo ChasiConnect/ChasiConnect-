@@ -1,12 +1,9 @@
-import {IsUrl, 
-        IsNotEmpty, 
-       } from 'class-validator';
-import {ApiProperty} from '@nestjs/swagger';
+import { IsOptional, IsUrl } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdateLandImageDto {
-    @ApiProperty({ example:'https://example.com/images/north-field-2.jpg' })
-    @IsUrl({}, { message: 'image_url must be a valid URL' })
-    @IsNotEmpty()
-    image_url: string;
-
+  @ApiPropertyOptional({ example: 'https://example.com/images/updated.jpg' })
+  @IsOptional()
+  @IsUrl({}, { message: 'image_url must be a valid URL' })
+  image_url?: string;
 }

@@ -18,7 +18,7 @@ export class LandownerProfile {
   @Column({ unique: true })
   user_id: number;
 
-  @OneToOne(() => User, { nullable:false, onDelete: 'RESTRICT' })
+  @OneToOne(() => User, (user) => user.landownerProfile, { nullable:false, onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'user_id' })
   user: Relation<User>;
 
@@ -39,4 +39,5 @@ export class LandownerProfile {
 
     @OneToMany(() => Land, (land) => land.landownerProfile)
     lands: Relation<Land[]>;
+
 }

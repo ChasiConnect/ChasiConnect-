@@ -5,6 +5,7 @@ import { LoginDto } from './dto/login.dto.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { EmailDto, ResetPasswordDto, VerifyEmailDto } from './dto/email.dto.js';
 
 @Controller('auth')
 @ApiTags('Authentication')
@@ -15,6 +16,18 @@ export class AuthController {
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
   }
+
+  @Post('verify-email')
+  verifyEmail(@Body() dto: VerifyEmailDto) { return this.authService.verifyEmail(dto); }
+
+  @Post('resend-verification')
+  resendVerification(@Body() dto: EmailDto) { return this.authService.resendVerification(dto); }
+
+  @Post('forgot-password')
+  forgotPassword(@Body() dto: EmailDto) { return this.authService.forgotPassword(dto); }
+
+  @Post('reset-password')
+  resetPassword(@Body() dto: ResetPasswordDto) { return this.authService.resetPassword(dto); }
 
   @Post('login')
   @ApiOperation({ summary: 'Login and receive a JWT access token' })

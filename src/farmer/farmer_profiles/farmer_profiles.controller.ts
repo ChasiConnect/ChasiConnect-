@@ -3,6 +3,9 @@ import {
   Body,
   Controller,
   Get,
+  Param,
+  ParseIntPipe,
+  Patch,
   Post,
   Req,
   UseGuards,
@@ -13,7 +16,7 @@ import { CreateFarmerProfileDto } from './dto/create-farmer_profile.dto.js';
 import { FarmerProfilesService } from './farmer_profiles.service.js';
 import { UpdateFarmerProfileDto } from './dto/update-farmer_profile.dto.js';
 import { FarmerProfile } from './entities/farmer_profile.entity.js';
-import { FarmerOnly } from '../../common/decorators/roles.decorator.js';
+import { APP_ROLES, FarmerOnly, Roles } from '../../common/decorators/roles.decorator.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
@@ -29,24 +32,27 @@ type AuthenticatedRequest = Request & {
 @ApiTags('Farmer Profiles')
 @ApiBearerAuth('access-token')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@FarmerOnly()
+
 export class FarmerProfilesController {
   constructor(
     private readonly farmerProfilesService: FarmerProfilesService,
   ) {}
 
   @Post()
+  @FarmerOnly()
   create(
     @Body() createDto: CreateFarmerProfileDto,
     @Req() req: AuthenticatedRequest,
   ) {
     return this.farmerProfilesService.create(createDto, req.user.userId);
   }
-@Post('update')
+@Patch(':id')
+  @FarmerOnly()
   async updateProfile(@Body() updateDto: UpdateFarmerProfileDto, 
+@Param('id', ParseIntPipe) id: number,
 @Req() req: AuthenticatedRequest
 ): Promise<{message: string,farmerProfile: FarmerProfile}> {
-  const updatefarmerProfile= await this.farmerProfilesService.updateProfile(updateDto, req.user.userId);
+  const updatefarmerProfile= await this.farmerProfilesService.updateProfile(updateDto, req.user.userId, id);
   if(!updatefarmerProfile){
     throw new BadRequestException('Failed to update farmer profile');
   }else{
@@ -60,7 +66,22 @@ export class FarmerProfilesController {
   }
 
   @Get('me')
+  @FarmerOnly()
   findMyProfile(@Req() req: AuthenticatedRequest) {
     return this.farmerProfilesService.findByUserId(req.user.userId);
+  }
+
+  @Get()
+  @Roles(APP_ROLES.ADMIN, APP_ROLES.LANDOWNER)
+  findAll() { return this.farmerProfilesService.findAll(); }
+
+  @Get(':id')
+  @Roles(APP_ROLES.ADMIN, APP_ROLES.LANDOWNER)
+  findOne(@Param('id', ParseIntPipe) id: number) { return this.farmerProfilesService.findOne(id); }
+
+  @Patch(':id/verify')
+  @Roles(APP_ROLES.ADMIN)
+  verify(@Param('id', ParseIntPipe) id: number, @Body('status') status: 'verified' | 'rejected', @Req() req: AuthenticatedRequest) {
+    return this.farmerProfilesService.verify(id, status, req.user.userId);
   }
 }

@@ -7,6 +7,7 @@ import { ReportQueryDto } from './dto/report-query.dto.js';
 import { User } from '../users/entities/user.entity.js';
 import { APP_ROLES } from '../common/decorators/roles.decorator.js';
 import {UpdateReportStatusDto } from './dto/update-report-status.dto.js'
+import { FarmingProjects } from '../farmer/farming_projects/entities/farming_projects.entity.js';
 
 
 
@@ -17,6 +18,7 @@ export class ReportsService {
   constructor(
     @InjectRepository(Report)  private readonly reportRepository: Repository<Report>,
     @InjectRepository(User)    private readonly userRepository: Repository<User>,
+    @InjectRepository(FarmingProjects) private readonly projectsRepository: Repository<FarmingProjects>,
   ) {}
 
 
@@ -45,6 +47,9 @@ export class ReportsService {
         throw new NotFoundException( `User with id ${reportedUserID} not found`, );
       }
     }
+    if (hasProject && !(await this.projectsRepository.existsBy({ id: project_id! }))) {
+      throw new NotFoundException(`Project with id ${project_id} not found`);
+    }
 
     const reportData = this.reportRepository.create({
       reporter: { id: reporterId },
@@ -65,6 +70,20 @@ export class ReportsService {
       status: report.status,
       created_at: report.created_at,
     };
+  }
+
+  async findOne(id: number, userId: number, role: string) {
+    const report = await this.reportRepository.findOne({ where: { id }, relations: { reporter: true, reported_user: true, project: true } });
+    if (!report) throw new NotFoundException('Report not found');
+    if (role !== APP_ROLES.ADMIN && report.reporter.id !== userId) throw new NotFoundException('Report not found');
+    return report;
+  }
+
+  async remove(id: number) {
+    const report = await this.reportRepository.findOneBy({ id });
+    if (!report) throw new NotFoundException('Report not found');
+    await this.reportRepository.remove(report);
+    return { message: 'Report deleted successfully' };
   }
 
 
@@ -107,7 +126,7 @@ export class ReportsService {
       throw new NotFoundException(`Report with id ${id} not found`);
     }
 
-    if (report.status === 'solved' || report.status === 'rejected') {
+    if (report.status === 'resolved' || report.status === 'rejected') {
       throw new ConflictException(`Report is already ${report.status}`);
     }
 

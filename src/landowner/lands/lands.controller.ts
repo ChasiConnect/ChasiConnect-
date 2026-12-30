@@ -68,6 +68,12 @@ import { QueryLandDto } from './dto/query-land.dto.js';
             return await this.landsService.findOne(id);
         }
 
+        @Get(':id/projects')
+        @LandownerOnly()
+        findProjects(@Param('id', ParseIntPipe) id: number, @CurrentUser('userId') userId: number) {
+            return this.landsService.findProjects(id, userId);
+        }
+
         @Patch(':id/availability')
         @LandownerOnly()
         @ApiOperation({ summary: 'Change availability (available / unavailable)' })

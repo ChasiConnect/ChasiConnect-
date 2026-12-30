@@ -3,6 +3,7 @@ import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGenerat
 } from 'typeorm';
 import { User } from '../../users/entities/user.entity.js';
 import { FarmingProjects } from '../../farmer/farming_projects/entities/farming_projects.entity.js';
+import { OneToMany } from 'typeorm';
 
 
 
@@ -12,15 +13,15 @@ export class Report {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @ManyToOne(() => User, { nullable: false, onDelete: 'RESTRICT' })
+    @ManyToOne(() => User, (user) => user.submittedReports, { nullable: false, onDelete: 'RESTRICT' })
     @JoinColumn({ name: 'reporter_id' })
     reporter: Relation<User>;
 
-    @ManyToOne(() => User, { nullable: true, onDelete: 'RESTRICT' })
+    @ManyToOne(() => User, (user) => user.reportsAgainst, { nullable: true, onDelete: 'RESTRICT' })
     @JoinColumn({ name: 'reported_user_id' })
     reported_user: Relation<User> | null;
 
-    @ManyToOne(() => FarmingProjects, { nullable: true, onDelete: 'RESTRICT' })
+    @ManyToOne(() => FarmingProjects, (project) => project.reports, { nullable: true, onDelete: 'RESTRICT' })
     @JoinColumn({ name: 'project_id' })
     project: Relation<FarmingProjects> | null;
 

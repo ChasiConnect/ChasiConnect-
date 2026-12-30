@@ -1,6 +1,7 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { RolesService } from './roles.service.js';
 import { CreateRoleDto } from './dto/create-role.dto.js';
+import { UpdateRoleDto } from './dto/update-role.dto.js';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../common/guards/roles.guard.js';
@@ -26,4 +27,7 @@ export class RolesController {
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.rolesService.findOne(id);
   }
+
+  @Patch(':id') update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateRoleDto) { return this.rolesService.update(id, dto); }
+  @Delete(':id') remove(@Param('id', ParseIntPipe) id: number) { return this.rolesService.remove(id); }
 }

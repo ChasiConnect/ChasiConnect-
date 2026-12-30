@@ -10,6 +10,8 @@ import {Column,
         OneToMany} from 'typeorm';
 import { LandownerProfile } from '../../landowner-profiles/entities/landowner-profile.entity.js';
 import {LandImage} from '../../land-images/entities/land-image.entity.js';
+import { FarmingProjects } from '../../../farmer/farming_projects/entities/farming_projects.entity.js';
+import { HiringRequest } from '../../hiring-requests/entities/hiring-request.entity.js';
 
 export const LAND_AVAILABILITY = [   
     'available',
@@ -73,4 +75,10 @@ export class Land {
 
     @OneToMany(() => LandImage, (image) => image.land)
     images: Relation<LandImage[]>;
+
+    @OneToMany(() => FarmingProjects, (project) => project.land)
+    farmingProjects: Relation<FarmingProjects[]>;
+
+    @OneToMany(() => HiringRequest, (request) => request.land)
+    hiringRequests: Relation<HiringRequest[]>;
 }

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ReportsService } from './reports.service.js';
 import { CreateReportDto } from './dto/create-report.dto.js';
 import { ReportQueryDto } from './dto/report-query.dto.js';
@@ -37,4 +37,19 @@ export class ReportsController {
   ) {
     return this.reportsService.updateStatus(id, dto);
   }
+
+  @Get(':id')
+  findOne(@Param('id', ParseIntPipe) id: number, @CurrentUser('userId') userId: number, @CurrentUser('role') role: string) {
+    return this.reportsService.findOne(id, userId, role);
+  }
+
+  @Patch(':id')
+  @Roles(APP_ROLES.ADMIN)
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateReportStatusDto) {
+    return this.reportsService.updateStatus(id, dto);
+  }
+
+  @Delete(':id')
+  @Roles(APP_ROLES.ADMIN)
+  remove(@Param('id', ParseIntPipe) id: number) { return this.reportsService.remove(id); }
 }

@@ -7,7 +7,9 @@ import {
     NotFoundException,} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, FindOptionsWhere, Not, Repository } from 'typeorm';
-import { MailerService } from '@nestjs-modules/mailer';
+import { readFile } from 'node:fs/promises';
+import Handlebars from 'handlebars';
+import { SmtpEmailService } from '../../email/smtp-email.service.js';
 import { fileURLToPath } from 'node:url';
 import { HiringRequest, type HiringStatus } from './entities/hiring-request.entity.js';
 import { Land } from '../lands/entities/land.entity.js';
@@ -39,7 +41,7 @@ export class HiringRequestsService {
         private readonly landsService: LandsService,
         private readonly landownerProfilesService: LandownerProfilesService,
         private readonly dataSource: DataSource,
-        private readonly mailerService: MailerService,
+        private readonly mailerService: SmtpEmailService,
     ) {}
 
     async create(dto: CreateHiringRequestDto, userId: number) {
@@ -323,12 +325,10 @@ export class HiringRequestsService {
         context: Record<string, unknown>,
     ) {
         try {
-            await this.mailerService.sendMail({
-                to,
-                subject,
-                template: template(templateName),
-                context,
-            });
+            const source = await readFile(template(templateName), 'utf8');
+            const html = Handlebars.compile(source, { strict: true })(context);
+            const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+            await this.mailerService.send(to, subject, html, text);
         }
         catch (error) {
             this.logger.error(

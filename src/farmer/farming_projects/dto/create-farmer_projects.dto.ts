@@ -11,6 +11,12 @@ import {
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateFarmingProjectDto {
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 0 })
+  @Min(1)
+  @ApiProperty({ example: 3, description: 'Available land selected for this project' })
+  land_id: number;
+
   @IsOptional()
   @IsString()
   @Length(1, 150)

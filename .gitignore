@@ -53,6 +53,8 @@ lerna-debug.log*
 *.md
 
 # Runtime data
+/images/*
+!/images/.gitkeep
 pids
 *.pid
 *.seed

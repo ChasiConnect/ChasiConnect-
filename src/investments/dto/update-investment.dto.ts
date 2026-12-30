@@ -1,4 +1,4 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateInvestmentDto } from './create-investment.dto.js';
-
-export class UpdateInvestmentDto extends PartialType(CreateInvestmentDto) {}
+import { IsIn, IsOptional } from 'class-validator';
+export class UpdateInvestmentDto {
+  @IsOptional() @IsIn(['pending', 'confirmed', 'cancelled', 'completed']) status?: string;
+}

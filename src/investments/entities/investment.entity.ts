@@ -46,7 +46,7 @@ export class Investment {
   })
   projectId: number;
 
-  @ManyToOne(() => FarmingProjects, {
+  @ManyToOne(() => FarmingProjects, (project) => project.investments, {
     onDelete: 'RESTRICT',
     nullable: false,
   })

@@ -33,4 +33,11 @@ export class ActivityLogsService {
 
     return repo.save(entry);
   }
+
+  findAll(adminId?: number, entityType?: string) {
+    return this.logRepository.find({ where: {
+      ...(adminId ? { admin: { id: adminId } } : {}),
+      ...(entityType ? { entity_type: entityType } : {}),
+    }, relations: { admin: true }, order: { created_at: 'DESC' } });
+  }
 }

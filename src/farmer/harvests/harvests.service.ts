@@ -67,6 +67,20 @@ export class HarvestsService {
     return { message: 'Harvest record deleted successfully' };
   }
 
+  async summary(projectId: number) {
+    const project = await this.projectsRepository.findOneBy({ id: projectId });
+    if (!project) throw new NotFoundException('Farming project not found');
+    const rows = await this.harvestsRepository.find({ where: { project: { id: projectId } } });
+    return {
+      project_id: projectId,
+      total_quantity: rows.reduce((sum, row) => sum + Number(row.quantity), 0),
+      total_sold_quantity: rows.reduce((sum, row) => sum + Number(row.sold_quantity), 0),
+      total_value: rows.reduce((sum, row) => sum + Number(row.sold_quantity) * Number(row.selling_price_per_unit), 0),
+      records: rows.length,
+    };
+  }
+
+
   private async findOwnedHarvest(id: number, userId: number) {
     const harvest = await this.harvestsRepository.findOne({
       where: { id },

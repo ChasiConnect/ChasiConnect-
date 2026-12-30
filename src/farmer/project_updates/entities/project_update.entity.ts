@@ -1,6 +1,5 @@
 
 import * as typeorm from 'typeorm';
-
 import { FarmingProjects } from '../../farming_projects/entities/farming_projects.entity.js';
 
 @typeorm.Entity('project_updates')
@@ -11,7 +10,7 @@ export class ProjectUpdates {
  
   @typeorm.ManyToOne(() => FarmingProjects, (project) => project.projectUpdates, {
     nullable: false,
-    onDelete: 'CASCADE',
+    onDelete: 'RESTRICT',
   })
   @typeorm.JoinColumn({ name: 'project_id', referencedColumnName: 'id' })
   project: typeorm.Relation<FarmingProjects>;

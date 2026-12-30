@@ -1,26 +1,60 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Investment } from './entities/investment.entity.js';
 import { CreateInvestmentDto } from './dto/create-investment.dto.js';
 import { UpdateInvestmentDto } from './dto/update-investment.dto.js';
+import { InvestorProfile } from '../investor-profiles/entities/investor-profile.entity.js';
+import { FarmingProjects } from '../farmer/farming_projects/entities/farming_projects.entity.js';
 
 @Injectable()
 export class InvestmentsService {
-  create(createInvestmentDto: CreateInvestmentDto) {
-    return 'This action adds a new investment';
+  constructor(@InjectRepository(Investment) private readonly investments: Repository<Investment>,
+    @InjectRepository(InvestorProfile) private readonly profiles: Repository<InvestorProfile>,
+    @InjectRepository(FarmingProjects) private readonly projects: Repository<FarmingProjects>) {}
+
+  async create(dto: CreateInvestmentDto, userId: number) {
+    const investor = await this.profiles.findOneBy({ userId });
+    if (!investor) throw new NotFoundException('Investor profile not found');
+    const project = await this.projects.findOneBy({ id: dto.project_id });
+    if (!project) throw new NotFoundException('Project not found');
+    if (!['approved', 'active'].includes(project.status)) throw new BadRequestException('Project is not open for investment');
+    return this.investments.save(this.investments.create({ investor, project, amount: String(dto.amount), status: 'pending', investedAt: new Date() }));
   }
 
-  findAll() {
-    return `This action returns all investments`;
+  findAll(userId: number, isAdmin: boolean) {
+    return this.investments.find({ where: isAdmin ? {} : { investor: { userId } }, relations: { investor: true, project: true, transactions: true, returns: true }, order: { id: 'DESC' } });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} investment`;
+  async findOne(id: number, userId: number, isAdmin: boolean) {
+    const investment = await this.investments.findOne({ where: { id }, relations: { investor: true, project: true, transactions: true, returns: true } });
+    if (!investment) throw new NotFoundException('Investment not found');
+    if (!isAdmin && investment.investor.userId !== userId) throw new ForbiddenException('Investment does not belong to you');
+    return investment;
   }
 
-  update(id: number, updateInvestmentDto: UpdateInvestmentDto) {
-    return `This action updates a #${id} investment`;
+  async update(id: number, dto: UpdateInvestmentDto) {
+    const investment = await this.investments.findOneBy({ id });
+    if (!investment) throw new NotFoundException('Investment not found');
+    if (dto.status && !['pending', 'confirmed', 'cancelled', 'completed'].includes(dto.status)) throw new BadRequestException('Invalid investment status');
+    Object.assign(investment, dto);
+    return this.investments.save(investment);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} investment`;
+  async cancel(id: number, userId: number) {
+    const investment = await this.findOne(id, userId, false);
+    if (investment.status !== 'pending') throw new ConflictException('Only pending investments can be cancelled');
+    investment.status = 'cancelled';
+    return this.investments.save(investment);
+  }
+
+  async portfolio(userId: number) {
+    const investor = await this.profiles.findOneBy({ userId });
+    if (!investor) throw new NotFoundException('Investor profile not found');
+    const rows = await this.investments.find({ where: { investor: { id: investor.id } }, relations: { returns: true } });
+    const invested = rows.reduce((s, row) => s + Number(row.amount), 0);
+    const returned = rows.reduce((s, row) => s + row.returns.filter((r) => r.status === 'paid').reduce((n, r) => n + Number(r.returnAmount), 0), 0);
+    const profit = rows.reduce((s, row) => s + row.returns.filter((r) => r.status === 'paid' && r.returnType === 'profit').reduce((n, r) => n + Number(r.returnAmount), 0), 0);
+    return { total_investment: invested, total_return: returned, total_profit: profit };
   }
 }

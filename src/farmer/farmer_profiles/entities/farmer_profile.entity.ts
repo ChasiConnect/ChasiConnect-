@@ -3,10 +3,15 @@ import {
     CreateDateColumn,
     Entity,
     OneToMany,
+    OneToOne,
+    JoinColumn,
     PrimaryGeneratedColumn,
     UpdateDateColumn,
+    type Relation,
 } from 'typeorm';
 import { FarmingProjects } from '../../farming_projects/entities/farming_projects.entity.js';
+import { User } from '../../../users/entities/user.entity.js';
+import { HiringRequest } from '../../../landowner/hiring-requests/entities/hiring-request.entity.js';
 
 @Entity('farmer_profiles')
 export class FarmerProfile{
@@ -16,6 +21,10 @@ export class FarmerProfile{
 
     @Column({ unique: true })
     user_id: number;
+
+    @OneToOne(() => User, { nullable: false, onDelete: 'RESTRICT' })
+    @JoinColumn({ name: 'user_id' })
+    user: Relation<User>;
 
     @Column()
     experience_years: number;
@@ -36,7 +45,7 @@ export class FarmerProfile{
     @Column({
         type: 'varchar',
         length: 100,
-        default: 'unverified'
+        default: 'pending'
     })   
     verification_status: string;
     @CreateDateColumn()
@@ -46,4 +55,7 @@ export class FarmerProfile{
 
     @OneToMany(()=>FarmingProjects,(farmingProjects)=>farmingProjects.farmerProfile,{eager: true})
     farmingProjects: FarmingProjects[];
+
+    @OneToMany(() => HiringRequest, (request) => request.farmerProfile)
+    hiringRequests: HiringRequest[];
 }

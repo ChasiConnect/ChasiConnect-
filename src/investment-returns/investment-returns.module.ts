@@ -1,12 +1,10 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { InvestmentReturnsService } from './investment-returns.service.js';
 import { InvestmentReturnsController } from './investment-returns.controller.js';
+import { InvestmentReturnsService } from './investment-returns.service.js';
 import { InvestmentReturn } from './entities/investment-return.entity.js';
-
-@Module({
-  imports: [TypeOrmModule.forFeature([InvestmentReturn])],
-  controllers: [InvestmentReturnsController],
-  providers: [InvestmentReturnsService],
-})
+import { Investment } from '../investments/entities/investment.entity.js';
+import { FarmingProjects } from '../farmer/farming_projects/entities/farming_projects.entity.js';
+import { Harvest } from '../farmer/harvests/entities/harvests.entity.js';
+@Module({ imports: [TypeOrmModule.forFeature([InvestmentReturn, Investment, FarmingProjects, Harvest])], controllers: [InvestmentReturnsController], providers: [InvestmentReturnsService] })
 export class InvestmentReturnsModule {}

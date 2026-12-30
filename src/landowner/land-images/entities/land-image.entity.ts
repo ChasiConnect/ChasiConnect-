@@ -18,7 +18,7 @@ export class LandImage {
 
     @ManyToOne(() => Land, (land) => land.images, {
         nullable: false,
-        onDelete: 'CASCADE',
+        onDelete: 'RESTRICT',
     })
     @JoinColumn({ name: 'land_id' })
     land: Relation<Land>;

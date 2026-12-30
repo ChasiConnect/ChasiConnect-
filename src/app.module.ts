@@ -21,6 +21,7 @@ import { InvestorProfilesModule } from './investor-profiles/investor-profiles.mo
 import { InvestmentsModule } from './investments/investments.module.js';
 import { InvestmentTransactionsModule } from './investment-transactions/investment-transactions.module.js';
 import { InvestmentReturnsModule } from './investment-returns/investment-returns.module.js';
+import { AdminDashboardModule } from './admin-dashboard/admin-dashboard.module.js';
 
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
@@ -55,6 +56,7 @@ import { InvestmentReturnsModule } from './investment-returns/investment-returns
     InvestmentsModule,
     InvestmentTransactionsModule,
     InvestmentReturnsModule,
+    AdminDashboardModule,
   ],
   controllers: [AppController],
   providers: [AppService],
