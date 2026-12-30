@@ -21,6 +21,10 @@ export function validateEnv(config: Record<string, unknown>) {
   if (!Number.isInteger(appPort) || appPort < 1 || appPort > 65535) {
     throw new Error('PORT must be an integer between 1 and 65535');
   }
+  if (config.DB_SSL !== undefined &&
+      !['true', 'false'].includes(String(config.DB_SSL).toLowerCase())) {
+    throw new Error('DB_SSL must be true or false');
+  }
 
   const nodeEnv = String(config.NODE_ENV ?? 'development');
   const jwtSecret = String(config.JWT_SECRET);
@@ -61,6 +65,7 @@ export function validateEnv(config: Record<string, unknown>) {
   return {
     ...config,
     DB_PORT: port,
+    DB_SSL: String(config.DB_SSL ?? 'false').toLowerCase() === 'true',
     PORT: appPort,
     JWT_EXPIRES_IN: jwtExpiresIn,
     IMAGE_UPLOAD_DIR: config.IMAGE_UPLOAD_DIR || './images',
