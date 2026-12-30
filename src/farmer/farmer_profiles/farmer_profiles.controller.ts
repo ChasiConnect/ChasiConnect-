@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -15,6 +16,8 @@ import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard.js';
 import { CreateFarmerProfileDto } from './dto/create-farmer_profile.dto.js';
 import { FarmerProfilesService } from './farmer_profiles.service.js';
 import { UpdateFarmerProfileDto } from './dto/update-farmer_profile.dto.js';
+import { UpdateFarmerProfileVerificationDto } from './dto/update-farmer-profile-verification.dto.js';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
 import { FarmerProfile } from './entities/farmer_profile.entity.js';
 import { APP_ROLES, FarmerOnly, Roles } from '../../common/decorators/roles.decorator.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
@@ -73,7 +76,7 @@ export class FarmerProfilesController {
 
   @Get()
   @Roles(APP_ROLES.ADMIN, APP_ROLES.LANDOWNER)
-  findAll() { return this.farmerProfilesService.findAll(); }
+  findAll(@Query() query: PaginationQueryDto) { return this.farmerProfilesService.findAll(query); }
 
   @Get(':id')
   @Roles(APP_ROLES.ADMIN, APP_ROLES.LANDOWNER)
@@ -81,7 +84,7 @@ export class FarmerProfilesController {
 
   @Patch(':id/verify')
   @Roles(APP_ROLES.ADMIN)
-  verify(@Param('id', ParseIntPipe) id: number, @Body('status') status: 'verified' | 'rejected', @Req() req: AuthenticatedRequest) {
-    return this.farmerProfilesService.verify(id, status, req.user.userId);
+  verify(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateFarmerProfileVerificationDto, @Req() req: AuthenticatedRequest) {
+    return this.farmerProfilesService.verify(id, dto.status, req.user.userId);
   }
 }

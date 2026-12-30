@@ -5,6 +5,7 @@ import { CreateFarmerProfileDto } from './dto/create-farmer_profile.dto.js';
 import { FarmerProfile } from './entities/farmer_profile.entity.js';
 import { UpdateFarmerProfileDto } from './dto/update-farmer_profile.dto.js';
 import { ActivityLogsService } from '../../activity-logs/activity-logs.service.js';
+import { PaginationQueryDto, paginate } from '../../common/dto/pagination-query.dto.js';
 import { DataSource } from 'typeorm';
 
 @Injectable()
@@ -55,7 +56,15 @@ export class FarmerProfilesService {
 
   }
 
-  findAll() { return this.farmerProfileRepository.find({ relations: { user: true }, order: { id: 'DESC' } }); }
+  async findAll(query: PaginationQueryDto) {
+    const [data, total] = await this.farmerProfileRepository.findAndCount({
+      relations: { user: true },
+      order: { id: 'DESC' },
+      skip: (query.page - 1) * query.limit,
+      take: query.limit,
+    });
+    return paginate([data, total], query.page, query.limit);
+  }
   async findOne(id: number) { const row = await this.farmerProfileRepository.findOne({ where: { id }, relations: { user: true } }); if (!row) throw new NotFoundException('Farmer profile not found'); return row; }
   async verify(id: number, status: 'verified' | 'rejected', adminId: number) {
     const profile = await this.findOne(id);

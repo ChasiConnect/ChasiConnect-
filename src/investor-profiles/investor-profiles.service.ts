@@ -5,6 +5,7 @@ import { InvestorProfile } from './entities/investor-profile.entity.js';
 import { CreateInvestorProfileDto } from './dto/create-investor-profile.dto.js';
 import { UpdateInvestorProfileDto } from './dto/update-investor-profile.dto.js';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto.js';
+import { paginate } from '../common/dto/pagination-query.dto.js';
 @Injectable()
 export class InvestorProfilesService {
   constructor(@InjectRepository(InvestorProfile) private readonly profiles: Repository<InvestorProfile>) {}
@@ -12,7 +13,15 @@ export class InvestorProfilesService {
     if (await this.profiles.existsBy({ userId })) throw new ConflictException('Investor profile already exists');
     return this.profiles.save(this.profiles.create({ ...dto, userId }));
   }
-  findAll(query: PaginationQueryDto) { return this.profiles.find({ relations: { user: true }, order: { id: 'DESC' }, skip: (query.page - 1) * query.limit, take: query.limit }); }
+  async findAll(query: PaginationQueryDto) {
+    const [data, total] = await this.profiles.findAndCount({
+      relations: { user: true },
+      order: { id: 'DESC' },
+      skip: (query.page - 1) * query.limit,
+      take: query.limit,
+    });
+    return paginate([data, total], query.page, query.limit);
+  }
   async findOne(id: number, userId?: number, admin = false) {
     const row = await this.profiles.findOne({ where: { id }, relations: { user: true } });
     if (!row) throw new NotFoundException('Investor profile not found');

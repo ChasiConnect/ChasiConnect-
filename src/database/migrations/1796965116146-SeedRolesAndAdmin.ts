@@ -3,7 +3,7 @@ import type { MigrationInterface, QueryRunner } from 'typeorm';
 import bcrypt from 'bcrypt';
 
 export class  SeedRolesAndAdmin1796965116146 implements MigrationInterface {
-  name = ' SeedRolesAndAdmin1796965116146';
+  name = 'SeedRolesAndAdmin1796965116146';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`

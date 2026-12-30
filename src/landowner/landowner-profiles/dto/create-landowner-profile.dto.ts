@@ -1,14 +1,4 @@
-import {Type} from 'class-transformer';
-import {IsBoolean,
-    IsInt,
-    IsNotEmpty,
-     IsNumber,
-     IsOptional,
-     IsPositive,
-      IsString, 
-      Min,
-    Max,
-    MaxLength} from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import {ApiProperty,
         ApiPropertyOptional} from '@nestjs/swagger';
 

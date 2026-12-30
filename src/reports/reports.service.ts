@@ -30,8 +30,8 @@ export class ReportsService {
     if (reportedUserID !== undefined) hasUser = true;
     if (project_id !== undefined) hasProject = true;
 
-    if(hasUser === hasProject) {
-      throw new BadRequestException('Report must be about either a user (reportedUserID) or a project (project_id), not both', );
+    if(!hasUser && !hasProject) {
+      throw new BadRequestException('Report must be about a user or a project');
     }
 
     if(hasUser) {

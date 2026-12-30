@@ -5,8 +5,7 @@ import { InvestmentTransactionsService } from './investment-transactions.service
 
 describe('InvestmentTransactionsService', () => {
   const repository = {
-    findOneBy: vi.fn(),
-    exist: vi.fn(),
+    findOne: vi.fn(),
     create: vi.fn(),
     save: vi.fn(),
   };
@@ -26,17 +25,18 @@ describe('InvestmentTransactionsService', () => {
   it('rejects payment recording on a cancelled investment', async () => {
     investments.findOne.mockResolvedValue({
       id: 1,
-      amount: '100.00',
+      amount: '20.00',
       status: 'cancelled',
+      investor: { userId: 8 },
     });
 
     await expect(
       service.create(
         {
-          investmentId: 1,
+          investment_id: 1,
           amount: 20,
-          transactionReference: 'T1',
-          paymentMethod: 'Cash',
+          payment_method: 'Cash',
+          transaction_date: '2026-12-31T00:00:00.000Z',
         },
         8,
       ),

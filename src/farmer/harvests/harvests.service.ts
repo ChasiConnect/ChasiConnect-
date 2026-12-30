@@ -20,6 +20,15 @@ export class HarvestsService {
     private readonly projectsRepository: Repository<FarmingProjects>,
   ) {}
 
+  async findByProject(projectId: number) {
+    const exists = await this.projectsRepository.existsBy({ id: projectId });
+    if (!exists) throw new NotFoundException('Farming project not found');
+    return this.harvestsRepository.find({
+      where: { project: { id: projectId } },
+      order: { harvest_date: 'DESC', id: 'DESC' },
+    });
+  }
+
   async create(dto: CreateHarvestDto, userId: number) {
     this.ensureSoldQuantity(dto.quantity, dto.sold_quantity);
     const project = await this.findOwnedProject(dto.project_id, userId);

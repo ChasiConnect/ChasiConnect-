@@ -1,4 +1,3 @@
-import {Type} from "class-transformer";
 import {TypeOrmModule} from "@nestjs/typeorm";
 import {Module} from "@nestjs/common";
 import {Land} from "./entities/land.entity.js";

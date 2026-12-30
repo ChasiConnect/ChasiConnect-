@@ -51,6 +51,7 @@ lerna-debug.log*
 .tmp
 
 *.md
+!backend.md
 
 # Runtime data
 /images/*
