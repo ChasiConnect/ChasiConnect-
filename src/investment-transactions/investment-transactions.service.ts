@@ -36,4 +36,8 @@ export class InvestmentTransactionsService {
     }
     return row;
   }
+
+  forInvestment(investmentId: number, userId: number) {
+    return this.findByInvestment(investmentId, userId, false);
+  }
 }

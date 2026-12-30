@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
@@ -22,6 +22,8 @@ import { InvestmentsModule } from './investments/investments.module.js';
 import { InvestmentTransactionsModule } from './investment-transactions/investment-transactions.module.js';
 import { InvestmentReturnsModule } from './investment-returns/investment-returns.module.js';
 import { AdminDashboardModule } from './admin-dashboard/admin-dashboard.module.js';
+import { RequestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
+import { AuditModule } from './audit/audit.module.js';
 
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
@@ -57,8 +59,15 @@ import { AdminDashboardModule } from './admin-dashboard/admin-dashboard.module.j
     InvestmentTransactionsModule,
     InvestmentReturnsModule,
     AdminDashboardModule,
+    AuditModule,
   ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule { }
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(RequestLoggerMiddleware)
+      .forRoutes({ path: '*path', method: RequestMethod.ALL });
+  }
+}

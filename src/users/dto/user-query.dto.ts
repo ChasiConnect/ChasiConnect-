@@ -1,7 +1,7 @@
-import { IsIn, IsOptional } from 'class-validator';
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
-import { APP_ROLES } from '../../common/decorators/roles.decorator.js';
 
+import { IsIn, IsOptional } from 'class-validator';
+import { APP_ROLES } from '../../common/decorators/roles.decorator.js';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
 
 export class UserQueryDto extends PaginationQueryDto {
   @IsOptional()

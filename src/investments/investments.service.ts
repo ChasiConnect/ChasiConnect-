@@ -57,4 +57,26 @@ export class InvestmentsService {
     const profit = rows.reduce((s, row) => s + row.returns.filter((r) => r.status === 'paid' && r.returnType === 'profit').reduce((n, r) => n + Number(r.returnAmount), 0), 0);
     return { total_investment: invested, total_return: returned, total_profit: profit };
   }
+
+  async projectInvestors(projectId: number, userId: number, role: string) {
+    const project = await this.projects.findOne({ where: { id: projectId }, relations: { farmerProfile: true } });
+    if (!project) throw new NotFoundException('Project not found');
+    if (role === 'Farmer' && project.farmerProfile.user_id !== userId) {
+      throw new ForbiddenException('You do not own this farming project');
+    }
+    const rows = await this.investments.find({
+      where: { project: { id: projectId } },
+      relations: { investor: true },
+      order: { id: 'DESC' },
+    });
+    const confirmed = rows.filter((row) => ['confirmed', 'completed'].includes(row.status));
+    return {
+      projectId,
+      investorCount: new Set(rows.map((row) => row.investor.id)).size,
+      totalConfirmedFunding: (confirmed.reduce((sum, row) => sum + Math.round(Number(row.amount) * 100), 0) / 100).toFixed(2),
+      investments: rows.map(({ id, investor, amount, status, investedAt }) => ({
+        id, investorId: investor.id, amount, status, investedAt,
+      })),
+    };
+  }
 }

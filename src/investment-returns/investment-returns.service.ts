@@ -42,4 +42,12 @@ export class InvestmentReturnsService {
     });
     return this.returns.manager.transaction(async (manager) => manager.save(InvestmentReturn, entries));
   }
+
+  forInvestment(investmentId: number, userId: number) {
+    return this.findByInvestment(investmentId, userId, false);
+  }
+
+  distributeAfterHarvest(projectId: number) {
+    return this.distribute(projectId);
+  }
 }

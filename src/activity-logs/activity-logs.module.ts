@@ -6,8 +6,8 @@ import { ActivityLogsController } from './activity-logs.controller.js';
 
 @Module({
     imports: [TypeOrmModule.forFeature([AdminActivityLog])],
-    controllers: [ActivityLogsController],
     providers: [ActivityLogsService],
     exports: [ActivityLogsService],
+    controllers: [ActivityLogsController],
 })
 export class ActivityLogsModule { }
