@@ -306,6 +306,7 @@ The backend reads configuration from its `.env`. Keep real values private. Names
 
 ```env
 PORT=3000
+DB_SSL=false
 FRONTEND_URL=http://localhost:3001
 CORS_ORIGINS=http://localhost:3001
 EMAIL_VERIFICATION_REQUIRED=false
@@ -314,7 +315,7 @@ IMAGE_PUBLIC_BASE_URL=http://localhost:3000/uploads
 JWT_EXPIRES_IN=15m
 ```
 
-Database, JWT, and SMTP variables are backend-only and must never use a `NEXT_PUBLIC_` prefix or be copied into the frontend project. In production, use a random JWT secret of at least 32 characters, set the real Next.js origin in `FRONTEND_URL` and `CORS_ORIGINS`, and use an absolute `IMAGE_UPLOAD_DIR` on persistent writable storage. If enabling email verification, set `EMAIL_VERIFICATION_REQUIRED=true`; the frontend must provide `/verify-email` and `/reset-password` pages.
+Database, JWT, and SMTP variables are backend-only and must never use a `NEXT_PUBLIC_` prefix or be copied into the frontend project. Set `DB_SSL=true` when the PostgreSQL host requires TLS; otherwise leave it false. In production, use a random JWT secret of at least 32 characters, set the real Next.js origin in `FRONTEND_URL` and `CORS_ORIGINS`, and use an absolute `IMAGE_UPLOAD_DIR` on persistent writable storage. If enabling email verification, set `EMAIL_VERIFICATION_REQUIRED=true`; the frontend must provide `/verify-email` and `/reset-password` pages.
 
 ## 10. Database migration status and deployment warning
 

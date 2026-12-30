@@ -38,6 +38,7 @@ import { AuditModule } from './audit/audit.module.js';
       username: config.get<string>('DB_USERNAME'),
       password: config.get<string>('DB_PASSWORD'),
       database: config.get<string>('DB_DATABASE'),
+      ssl: config.get<boolean>('DB_SSL') ? true : undefined,
       autoLoadEntities: true,
       synchronize: false,
     }),
