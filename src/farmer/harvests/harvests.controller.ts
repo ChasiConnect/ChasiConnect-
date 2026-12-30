@@ -28,6 +28,11 @@ type AuthenticatedRequest = Request & { user: { userId: number } };
 export class HarvestsController {
   constructor(private readonly harvestsService: HarvestsService) {}
 
+  @Get('projects/:projectId')
+  findByProject(@Param('projectId', ParseIntPipe) projectId: number) {
+    return this.harvestsService.findByProject(projectId);
+  }
+
   @Post()
   @FarmerOnly()
   create(

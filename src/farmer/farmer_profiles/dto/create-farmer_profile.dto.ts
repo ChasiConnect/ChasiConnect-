@@ -1,5 +1,4 @@
-import { IsInt, IsOptional, IsString, MaxLength, Min, MinLength, minLength,} from "class-validator";
-import { IsNull } from "typeorm";
+import { IsInt, IsOptional, IsString, MaxLength, Min, MinLength,} from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateFarmerProfileDto {

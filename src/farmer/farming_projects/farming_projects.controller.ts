@@ -19,6 +19,7 @@ import { CreateFarmingProjectDto } from './dto/create-farmer_projects.dto.js';
 import { UpdateFarmingProjectDto } from './dto/update-farmer_projects.dto.js';
 import { FarmingProjectsService } from './farming_projects.service.js';
 import { AssignProjectLandDto } from './dto/assign-project-land.dto.js';
+import { QueryFarmingProjectDto } from './dto/query-farming-project.dto.js';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 type AuthenticatedRequest = Request & { user: { userId: number; role: string } };
@@ -46,19 +47,13 @@ export class FarmingProjectsController {
   }
 
   @Get()
-  findAll(@Query('status') status?: string, @Req() req?: AuthenticatedRequest) {
-    return this.farmingProjectsService.findAll(status, req?.user.role);
+  findAll(@Query() query: QueryFarmingProjectDto, @Req() req: AuthenticatedRequest) {
+    return this.farmingProjectsService.findAll(query, req.user.role);
   }
 
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.farmingProjectsService.findOne(id);
-  }
-
-  @Get(':id/investments')
-  @Roles(APP_ROLES.ADMIN, APP_ROLES.FARMER)
-  investments(@Param('id', ParseIntPipe) id: number, @Req() req: AuthenticatedRequest) {
-    return this.farmingProjectsService.investmentsSummary(id, req.user.userId, (req.user as any).role);
   }
 
   @Get(':id/harvest-summary')

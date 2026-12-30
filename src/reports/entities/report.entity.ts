@@ -3,7 +3,6 @@ import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGenerat
 } from 'typeorm';
 import { User } from '../../users/entities/user.entity.js';
 import { FarmingProjects } from '../../farmer/farming_projects/entities/farming_projects.entity.js';
-import { OneToMany } from 'typeorm';
 
 
 

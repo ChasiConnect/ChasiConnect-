@@ -13,7 +13,6 @@ import {
     Repository,
 } from 'typeorm';
 import { Land, type LandAvailability } from './entities/land.entity.js';
-import { LandImage } from '../land-images/entities/land-image.entity.js';
 import { CreateLandDto } from './dto/create-land.dto.js';
 import { UpdateLandDto } from './dto/update-land.dto.js';
 import { UpdateAvailabilityDto } from './dto/update-availability.dto.js';

@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { Investment } from './entities/investment.entity.js';
 import { CreateInvestmentDto } from './dto/create-investment.dto.js';
 import { UpdateInvestmentDto } from './dto/update-investment.dto.js';
@@ -11,15 +11,44 @@ import { FarmingProjects } from '../farmer/farming_projects/entities/farming_pro
 export class InvestmentsService {
   constructor(@InjectRepository(Investment) private readonly investments: Repository<Investment>,
     @InjectRepository(InvestorProfile) private readonly profiles: Repository<InvestorProfile>,
-    @InjectRepository(FarmingProjects) private readonly projects: Repository<FarmingProjects>) {}
+    @InjectRepository(FarmingProjects) private readonly projects: Repository<FarmingProjects>,
+    private readonly dataSource: DataSource) {}
 
   async create(dto: CreateInvestmentDto, userId: number) {
     const investor = await this.profiles.findOneBy({ userId });
     if (!investor) throw new NotFoundException('Investor profile not found');
-    const project = await this.projects.findOneBy({ id: dto.project_id });
-    if (!project) throw new NotFoundException('Project not found');
-    if (!['approved', 'active'].includes(project.status)) throw new BadRequestException('Project is not open for investment');
-    return this.investments.save(this.investments.create({ investor, project, amount: String(dto.amount), status: 'pending', investedAt: new Date() }));
+    return this.dataSource.transaction(async (manager) => {
+      const project = await manager.findOne(FarmingProjects, {
+        where: { id: dto.project_id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!project) throw new NotFoundException('Project not found');
+      if (!['approved', 'active'].includes(project.status)) {
+        throw new BadRequestException('Project is not open for investment');
+      }
+
+      const funding = await manager.getRepository(Investment)
+        .createQueryBuilder('investment')
+        .select('COALESCE(SUM(investment.amount), 0)', 'total')
+        .where('investment.projectId = :projectId', { projectId: project.id })
+        .andWhere('investment.status != :cancelled', { cancelled: 'cancelled' })
+        .getRawOne<{ total: string }>();
+      const fundedCents = Math.round(Number(funding?.total ?? 0) * 100);
+      const requestedCents = Math.round(Number(dto.amount) * 100);
+      const requiredCents = Math.round(Number(project.required_funding) * 100);
+      if (fundedCents + requestedCents > requiredCents) {
+        throw new ConflictException('Investment amount exceeds the project funding remaining');
+      }
+
+      const investment = manager.create(Investment, {
+        investor,
+        project,
+        amount: String(dto.amount),
+        status: 'pending',
+        investedAt: new Date(),
+      });
+      return manager.save(investment);
+    });
   }
 
   findAll(userId: number, isAdmin: boolean) {

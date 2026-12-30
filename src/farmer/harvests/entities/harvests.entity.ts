@@ -2,7 +2,6 @@
 import * as typeorm from 'typeorm';
 
 import { FarmingProjects } from '../../farming_projects/entities/farming_projects.entity.js';
-import { Relation } from 'typeorm';
 @typeorm.Entity('harvests')
 export class Harvest {
   @typeorm.PrimaryGeneratedColumn()

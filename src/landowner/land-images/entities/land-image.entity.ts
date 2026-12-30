@@ -1,7 +1,6 @@
 import {Column,
         Entity,
         CreateDateColumn,
-        UpdateDateColumn,
         PrimaryGeneratedColumn,
         JoinColumn,
         ManyToOne,

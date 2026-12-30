@@ -6,7 +6,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, In, Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { FarmerProfile } from '../farmer_profiles/entities/farmer_profile.entity.js';
 import { CreateFarmingProjectDto } from './dto/create-farmer_projects.dto.js';
 import { UpdateFarmingProjectDto } from './dto/update-farmer_projects.dto.js';
@@ -14,6 +14,8 @@ import { FarmingProjects } from './entities/farming_projects.entity.js';
 import { Land } from '../../landowner/lands/entities/land.entity.js';
 import { ActivityLogsService } from '../../activity-logs/activity-logs.service.js';
 import { Harvest } from '../harvests/entities/harvests.entity.js';
+import { QueryFarmingProjectDto } from './dto/query-farming-project.dto.js';
+import { paginate } from '../../common/dto/pagination-query.dto.js';
 
 @Injectable()
 export class FarmingProjectsService {
@@ -60,26 +62,31 @@ export class FarmingProjectsService {
     });
   }
 
-  findAll(status?: string, role?: string) {
-    const where = role === 'Investor'
-      ? status && ['approved', 'active'].includes(status)
-        ? { status }
-        : status
-          ? { status: '__hidden__' }
-          : { status: In(['approved', 'active']) }
-      : status ? { status } : {};
-    return this.projectsRepository.find({
-      where,
-      order: { created_at: 'DESC' },
-    });
-  }
-
-  async investmentsSummary(id: number, userId: number, role: string) {
-    const project = await this.projectsRepository.findOne({ where: { id }, relations: { farmerProfile: true, investments: { investor: { user: true } } } });
-    if (!project) throw new NotFoundException('Farming project not found');
-    if (role === 'Farmer' && project.farmerProfile.user_id !== userId) throw new ForbiddenException('You do not own this project');
-    const investments = project.investments ?? [];
-    return { project_id: id, total_funding: investments.filter((i) => i.status !== 'cancelled').reduce((sum, i) => sum + Number(i.amount), 0), investors: investments.map((i) => ({ investment_id: i.id, investor: i.investor.user.full_name, amount: Number(i.amount), status: i.status })) };
+  async findAll(query: QueryFarmingProjectDto, role?: string) {
+    const queryBuilder = this.projectsRepository.createQueryBuilder('project');
+    if (role === 'Investor') {
+      if (query.status && !['approved', 'active'].includes(query.status)) {
+        return paginate([[], 0], query.page, query.limit);
+      }
+      queryBuilder.andWhere('project.status IN (:...investableStatuses)', {
+        investableStatuses: query.status ? [query.status] : ['approved', 'active'],
+      });
+    } else if (query.status) {
+      queryBuilder.andWhere('project.status = :status', { status: query.status });
+    }
+    if (query.search?.trim()) {
+      const term = `%${query.search.trim()}%`;
+      queryBuilder.andWhere(
+        '(project.title ILIKE :term OR project.crop_name ILIKE :term OR project.description ILIKE :term)',
+        { term },
+      );
+    }
+    const [data, total] = await queryBuilder
+      .orderBy('project.created_at', 'DESC')
+      .skip((query.page - 1) * query.limit)
+      .take(query.limit)
+      .getManyAndCount();
+    return paginate([data, total], query.page, query.limit);
   }
 
   async harvestSummary(id: number) {

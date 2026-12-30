@@ -20,6 +20,9 @@ export class RegisterDto {
   @ApiProperty({ example: '01712345678' })
   @IsString()
   @IsNotEmpty()
+  @Matches(/^\+?[0-9]{8,15}$/, {
+    message: 'Phone must contain 8 to 15 digits and may start with +',
+  })
   phone: string;
   @ApiProperty({ example: 'Farmer' })
   @IsIn(['Farmer', 'Investor', 'Landowner'])
